@@ -21,7 +21,6 @@ export class UsersService {
 
   /**
    * Crea un nuevo usuario con contraseña hasheada
-   * ISO 25010: Funcionalidad, Seguridad
    */
   async create(createUserDto: CreateUserDto): Promise<User> {
     try {
@@ -90,7 +89,6 @@ export class UsersService {
 
   /**
    * Obtiene todos los usuarios (paginado)
-   * ISO 25010: Eficiencia de Desempeño
    */
   async findAll(page = 1, limit = 10): Promise<{ users: User[]; total: number; pages: number }> {
     const skip = (page - 1) * limit;
@@ -109,7 +107,6 @@ export class UsersService {
 
   /**
    * Actualiza un usuario
-   * ISO 25010: Funcionalidad, Mantenibilidad
    */
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
     try {
@@ -161,7 +158,6 @@ export class UsersService {
 
   /**
    * Actualiza la contraseña de un usuario
-   * ISO 25010: Seguridad
    */
   async updatePassword(id: string, updatePasswordDto: UpdatePasswordDto): Promise<void> {
     const user = await this.userModel.findById(id).select('+password').exec();
@@ -194,7 +190,6 @@ export class UsersService {
 
   /**
    * Desactiva un usuario (soft delete)
-   * ISO 25010: Fiabilidad, Mantenibilidad
    */
   async remove(id: string): Promise<void> {
     const user = await this.userModel.findByIdAndUpdate(id, { isActive: false }, { new: true });

@@ -11,7 +11,6 @@ export class StatisticsService {
 
   /**
    * Obtiene estadísticas generales del usuario
-   * ISO 25010: Funcionalidad, Usabilidad
    */
   async getGeneralStats(userId: string) {
     try {
@@ -87,7 +86,6 @@ export class StatisticsService {
 
   /**
    * Obtiene estadísticas por prioridad
-   * ISO 25010: Funcionalidad
    */
   async getByPriority(userId: string) {
     try {
@@ -145,7 +143,6 @@ export class StatisticsService {
 
   /**
    * Obtiene productividad semanal (tareas completadas por día)
-   * ISO 25010: Funcionalidad, Usabilidad
    */
   async getWeeklyProductivity(userId: string) {
     try {
@@ -186,7 +183,6 @@ export class StatisticsService {
 
   /**
    * Obtiene productividad mensual (tareas completadas por día)
-   * ISO 25010: Funcionalidad, Usabilidad
    */
   async getMonthlyProductivity(userId: string) {
     try {

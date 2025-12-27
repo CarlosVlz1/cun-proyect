@@ -63,7 +63,7 @@ export default function LoginPage() {
         justifyContent: 'center',
         p: 2,
         position: 'relative',
-        background: 'linear-gradient(135deg, #fafbfc 0%, #f1f5f9 50%, #f8fafc 100%)',
+        background: 'linear-gradient(135deg, #f8fafb 0%, #f1f5f9 50%, #f8fafb 100%)',
         '&::before': {
           content: '""',
           position: 'absolute',
@@ -72,9 +72,9 @@ export default function LoginPage() {
           right: 0,
           bottom: 0,
           background: `
-            radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
-            radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
-            radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.04) 0%, transparent 70%)
+            radial-gradient(circle at 20% 30%, rgba(13, 148, 136, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 80% 70%, rgba(249, 115, 22, 0.06) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(13, 148, 136, 0.04) 0%, transparent 70%)
           `,
           pointerEvents: 'none',
         },
@@ -86,7 +86,7 @@ export default function LoginPage() {
           right: 0,
           bottom: 0,
           backgroundImage: `
-            repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(99, 102, 241, 0.02) 35px, rgba(99, 102, 241, 0.02) 70px)
+            repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(13, 148, 136, 0.02) 35px, rgba(13, 148, 136, 0.02) 70px)
           `,
           pointerEvents: 'none',
         },
@@ -94,15 +94,19 @@ export default function LoginPage() {
     >
       <Container maxWidth="sm" sx={{ position: 'relative', zIndex: 1 }}>
         <Box sx={{ mb: 4, textAlign: 'center' }}>
-          <Link href="/dashboard" style={{ textDecoration: 'none' }}>
+          <Link href="/landing" style={{ textDecoration: 'none' }}>
             <Typography
               variant="h3"
               component="h1"
               sx={{
                 fontSize: '2.5rem',
                 fontWeight: 700,
-                color: 'primary.main',
+                background: 'linear-gradient(135deg, #0d9488, #0f766e)',
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
                 mb: 1,
+                transition: 'opacity 0.2s',
                 '&:hover': {
                   opacity: 0.8,
                 },
@@ -112,12 +116,28 @@ export default function LoginPage() {
             </Typography>
           </Link>
         </Box>
-        <Card>
+        <Card sx={{ animation: 'fadeInUp 0.5s ease-out' }}>
           <CardContent sx={{ p: 4 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 3 }}>
-              <LoginIcon sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
-              <Typography variant="h5" component="h2" sx={{ fontWeight: 600, color: 'primary.main' }}>
+              <Box
+                sx={{
+                  width: 64,
+                  height: 64,
+                  borderRadius: '16px',
+                  bgcolor: 'rgba(13, 148, 136, 0.1)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  mb: 2,
+                }}
+              >
+                <LoginIcon sx={{ fontSize: 32, color: 'primary.main' }} />
+              </Box>
+              <Typography variant="h5" component="h2" sx={{ fontWeight: 600, color: 'text.primary' }}>
                 Iniciar Sesión
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Ingresa a tu cuenta para continuar
               </Typography>
             </Box>
             <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -129,6 +149,7 @@ export default function LoginPage() {
                 onChange={(e) => setFormData({ ...formData, usernameOrEmail: e.target.value })}
                 required
                 disabled={loading}
+                autoFocus
               />
               <TextField
                 fullWidth
@@ -169,7 +190,7 @@ export default function LoginPage() {
                 <Typography variant="body2" color="text.secondary">
                   ¿No tienes una cuenta?{' '}
                   <Link href="/register" style={{ textDecoration: 'none' }}>
-                    <MuiLink component="span" sx={{ color: 'primary.main', cursor: 'pointer' }}>
+                    <MuiLink component="span" sx={{ color: 'primary.main', cursor: 'pointer', fontWeight: 600 }}>
                       Regístrate
                     </MuiLink>
                   </Link>

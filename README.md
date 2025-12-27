@@ -1,6 +1,6 @@
 # Sistema de Gestión de Tareas
 
-Sistema completo de gestión de tareas Full Stack desarrollado con NestJS y Next.js, cumpliendo con los estándares de calidad ISO 25010.
+Sistema completo de gestión de tareas Full Stack desarrollado con NestJS y Next.js.
 
 ## 📋 Descripción
 
@@ -9,6 +9,7 @@ Aplicación web moderna para la gestión eficiente de tareas, diseñada para max
 ## ✨ Características Principales
 
 - ✅ **Gestión Completa de Tareas**: Crear, editar, eliminar y organizar tareas
+- 📂 **Categorías**: Organiza tareas en categorías personalizadas con colores
 - 📊 **Estadísticas Avanzadas**: Visualiza tu productividad con métricas detalladas
 - 🔐 **Autenticación Segura**: Sistema de autenticación con JWT y NextAuth
 - 🎨 **Interfaz Moderna**: UI construida con Material-UI y diseño responsive
@@ -47,6 +48,7 @@ cun-project/
 │   │   ├── modules/  # Módulos de la aplicación
 │   │   │   ├── auth/
 │   │   │   ├── tasks/
+│   │   │   ├── categories/
 │   │   │   ├── users/
 │   │   │   ├── statistics/
 │   │   │   └── backup/
@@ -107,7 +109,7 @@ npm run dev:frontend
 - [Guía de Instalación](./INSTALLATION.md) - Instrucciones detalladas de instalación
 - [Guía Rápida](./QUICK_START.md) - Inicio rápido
 - [Arquitectura](./ARCHITECTURE.md) - Descripción de la arquitectura
-- [Cumplimiento ISO 25010](./ISO25010_COMPLIANCE.md) - Estándares de calidad
+- [Modelo de Datos](./DOCUMENTO_ACADEMICO.md) - Modelo de datos con MongoDB
 - [Resumen del Proyecto](./PROJECT_SUMMARY.md) - Visión general
 
 ## 🔧 Scripts Disponibles
@@ -183,7 +185,7 @@ MIT
 
 ## 👥 Contribuidores
 
-Sistema desarrollado como parte de un proyecto académico cumpliendo con ISO 25010.
+Sistema desarrollado como parte de un proyecto académico.
 
 ## 📞 Soporte
 

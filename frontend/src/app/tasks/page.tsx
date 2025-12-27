@@ -19,13 +19,13 @@ import {
   Grid,
   Chip,
   CircularProgress,
-  Alert,
 } from '@mui/material';
-import { Add, CheckCircle, Delete, Edit, Schedule, PlayCircle } from '@mui/icons-material';
+import { Add, CheckCircle, Delete, Edit, Schedule, PlayCircle, Folder } from '@mui/icons-material';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { CreateTaskDialog } from '@/components/CreateTaskDialog';
 import { tasksService } from '@/services/api/tasks.service';
-import { Task, TaskStatus, TaskPriority, TaskFilters } from '@/types';
+import { categoriesService } from '@/services/api/categories.service';
+import { Task, TaskStatus, TaskPriority, TaskFilters, Category } from '@/types';
 import toast from 'react-hot-toast';
 
 // Componente interno que usa useSearchParams
@@ -33,12 +33,14 @@ function TasksPageContent() {
   const searchParams = useSearchParams();
   const { data: session, status: sessionStatus } = useSession();
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [filters, setFilters] = useState<TaskFilters>({
     search: '',
     status: undefined,
     priority: undefined,
+    category: undefined,
     archived: false,
   });
 
@@ -53,8 +55,20 @@ function TasksPageContent() {
     } else {
       loadTasks();
     }
+    
+    // Cargar categorías
+    loadCategories();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, sessionStatus]);
+
+  const loadCategories = async () => {
+    try {
+      const cats = await categoriesService.getCategories();
+      setCategories(cats);
+    } catch (error) {
+      console.error('Error loading categories:', error);
+    }
+  };
 
   useEffect(() => {
     if (sessionStatus === 'loading') return;
@@ -67,7 +81,7 @@ function TasksPageContent() {
       return () => clearTimeout(timeoutId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters.search, filters.status, filters.priority, sessionStatus]);
+  }, [filters.search, filters.status, filters.priority, filters.category, sessionStatus]);
 
   const loadTasks = async () => {
     if (sessionStatus === 'loading' || !session) {
@@ -89,6 +103,9 @@ function TasksPageContent() {
       }
       if (filters.priority) {
         cleanFilters.priority = filters.priority;
+      }
+      if (filters.category) {
+        cleanFilters.category = filters.category;
       }
       // NO enviar archived: false - el backend usa false por defecto
       // Solo enviar archived: true si queremos ver archivadas
@@ -244,6 +261,17 @@ function TasksPageContent() {
     return colors[priority];
   };
 
+  // Helper para obtener la información de la categoría
+  const getCategoryInfo = (task: Task) => {
+    if (!task.category) return null;
+    if (typeof task.category === 'string') {
+      // Si es solo el ID, buscar en las categorías cargadas
+      return categories.find(c => c.id === task.category) || null;
+    }
+    // Si es el objeto completo (populated)
+    return task.category as Category;
+  };
+
   if (sessionStatus === 'loading') {
     return (
       <DashboardLayout>
@@ -274,7 +302,7 @@ function TasksPageContent() {
 
         <Card sx={{ p: 3, mb: 3 }}>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={3}>
               <TextField
                 fullWidth
                 placeholder="Buscar tareas..."
@@ -282,7 +310,7 @@ function TasksPageContent() {
                 onChange={(e) => setFilters({ ...filters, search: e.target.value })}
               />
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={3}>
               <FormControl fullWidth>
                 <InputLabel>Estado</InputLabel>
                 <Select
@@ -299,7 +327,7 @@ function TasksPageContent() {
                 </Select>
               </FormControl>
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={3}>
               <FormControl fullWidth>
                 <InputLabel>Prioridad</InputLabel>
                 <Select
@@ -313,6 +341,35 @@ function TasksPageContent() {
                   <MenuItem value={TaskPriority.LOW}>Baja</MenuItem>
                   <MenuItem value={TaskPriority.MEDIUM}>Media</MenuItem>
                   <MenuItem value={TaskPriority.HIGH}>Alta</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <FormControl fullWidth>
+                <InputLabel>Categoría</InputLabel>
+                <Select
+                  value={filters.category || ''}
+                  onChange={(e) =>
+                    setFilters({ ...filters, category: (e.target.value as string) || undefined })
+                  }
+                  label="Categoría"
+                >
+                  <MenuItem value="">Todas las categorías</MenuItem>
+                  {categories.map((cat) => (
+                    <MenuItem key={cat.id} value={cat.id}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Box
+                          sx={{
+                            width: 12,
+                            height: 12,
+                            borderRadius: '50%',
+                            backgroundColor: cat.color,
+                          }}
+                        />
+                        {cat.name}
+                      </Box>
+                    </MenuItem>
+                  ))}
                 </Select>
               </FormControl>
             </Grid>
@@ -356,11 +413,7 @@ function TasksPageContent() {
             </CardContent>
           </Card>
         ) : (
-          <>
-            <Alert severity="success" sx={{ mb: 2 }}>
-              Se encontraron {tasks.length} {tasks.length === 1 ? 'tarea' : 'tareas'}
-            </Alert>
-            <Grid container spacing={3}>
+          <Grid container spacing={3}>
               {tasks.map((task) => (
                 <Grid item xs={12} sm={6} md={4} key={task.id}>
                   <Card
@@ -440,6 +493,30 @@ function TasksPageContent() {
                           </Typography>
                         )}
                       </Box>
+                      {/* Mostrar categoría si existe */}
+                      {(() => {
+                        const categoryInfo = getCategoryInfo(task);
+                        if (categoryInfo) {
+                          return (
+                            <Box sx={{ mb: 2 }}>
+                              <Chip
+                                icon={<Folder sx={{ fontSize: '0.875rem' }} />}
+                                label={categoryInfo.name}
+                                size="small"
+                                sx={{
+                                  backgroundColor: `${categoryInfo.color}20`,
+                                  color: categoryInfo.color,
+                                  border: `1px solid ${categoryInfo.color}40`,
+                                  '& .MuiChip-icon': {
+                                    color: categoryInfo.color,
+                                  },
+                                }}
+                              />
+                            </Box>
+                          );
+                        }
+                        return null;
+                      })()}
                       <Box sx={{ display: 'flex', gap: 1 }}>
                         <Button
                           variant="outlined"
@@ -465,7 +542,6 @@ function TasksPageContent() {
                 </Grid>
               ))}
             </Grid>
-          </>
         )}
 
         <CreateTaskDialog

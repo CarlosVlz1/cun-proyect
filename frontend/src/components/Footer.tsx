@@ -30,7 +30,7 @@ export function Footer() {
               © {currentYear} Task Manager. Todos los derechos reservados.
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-              Sistema de Gestión de Tareas - Cumpliendo con ISO 25010
+              Sistema de Gestión de Tareas
             </Typography>
           </Box>
           

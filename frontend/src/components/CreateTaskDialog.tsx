@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -17,10 +17,13 @@ import {
   IconButton,
   Chip,
   OutlinedInput,
+  CircularProgress,
+  InputAdornment,
 } from '@mui/material';
-import { Close } from '@mui/icons-material';
+import { Close, Add, CalendarMonth } from '@mui/icons-material';
 import { tasksService } from '@/services/api/tasks.service';
-import { CreateTaskData, TaskStatus, TaskPriority } from '@/types';
+import { categoriesService } from '@/services/api/categories.service';
+import { CreateTaskData, TaskStatus, TaskPriority, Category } from '@/types';
 import toast from 'react-hot-toast';
 
 interface CreateTaskDialogProps {
@@ -31,6 +34,9 @@ interface CreateTaskDialogProps {
 
 export function CreateTaskDialog({ isOpen, onClose, onTaskCreated }: CreateTaskDialogProps) {
   const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(false);
+  const dateInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState<CreateTaskData>({
     title: '',
     description: '',
@@ -38,7 +44,33 @@ export function CreateTaskDialog({ isOpen, onClose, onTaskCreated }: CreateTaskD
     priority: TaskPriority.MEDIUM,
     dueDate: '',
     tags: [],
+    category: '',
   });
+
+  // Cargar categorías cuando se abre el diálogo
+  useEffect(() => {
+    if (isOpen) {
+      loadCategories();
+    }
+  }, [isOpen]);
+
+  const loadCategories = async () => {
+    setLoadingCategories(true);
+    try {
+      const cats = await categoriesService.getCategories();
+      setCategories(cats);
+      
+      // Si no hay categorías, crear las por defecto
+      if (cats.length === 0) {
+        const defaultCats = await categoriesService.createDefaultCategories();
+        setCategories(defaultCats);
+      }
+    } catch (error) {
+      console.error('Error loading categories:', error);
+    } finally {
+      setLoadingCategories(false);
+    }
+  };
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -77,6 +109,7 @@ export function CreateTaskDialog({ isOpen, onClose, onTaskCreated }: CreateTaskD
       priority: TaskPriority.MEDIUM,
       dueDate: '',
       tags: [],
+      category: '',
     });
   };
 
@@ -170,10 +203,70 @@ export function CreateTaskDialog({ isOpen, onClose, onTaskCreated }: CreateTaskD
               type="datetime-local"
               value={formData.dueDate}
               onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
+              inputRef={dateInputRef}
+              onClick={() => {
+                // Abre el datepicker al hacer clic en cualquier parte del campo
+                if (dateInputRef.current) {
+                  dateInputRef.current.showPicker?.();
+                }
+              }}
               InputLabelProps={{
                 shrink: true,
               }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <CalendarMonth sx={{ color: 'primary.main', fontSize: 20 }} />
+                  </InputAdornment>
+                ),
+              }}
+              sx={{
+                cursor: 'pointer',
+                '& input': {
+                  cursor: 'pointer',
+                },
+                '& input[type="datetime-local"]::-webkit-calendar-picker-indicator': {
+                  cursor: 'pointer',
+                  padding: 8,
+                  marginRight: -8,
+                  opacity: 0.6,
+                  '&:hover': {
+                    opacity: 1,
+                  },
+                },
+              }}
+              helperText="Haz clic en cualquier parte del campo para seleccionar fecha y hora"
             />
+
+            <FormControl fullWidth>
+              <InputLabel>Categoría</InputLabel>
+              <Select
+                value={formData.category || ''}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value as string })}
+                label="Categoría"
+                disabled={loadingCategories}
+                startAdornment={loadingCategories ? <CircularProgress size={20} sx={{ mr: 1 }} /> : null}
+              >
+                <MenuItem value="">
+                  <em>Sin categoría</em>
+                </MenuItem>
+                {categories.map((cat) => (
+                  <MenuItem key={cat.id} value={cat.id}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Box
+                        sx={{
+                          width: 12,
+                          height: 12,
+                          borderRadius: '50%',
+                          backgroundColor: cat.color,
+                        }}
+                      />
+                      {cat.name}
+                    </Box>
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
 
             <TextField
               fullWidth

@@ -9,7 +9,6 @@ import {
 
 /**
  * Servicio de tareas
- * ISO 25010: Funcionalidad, Eficiencia de Desempeño
  */
 
 export const tasksService = {

@@ -112,6 +112,14 @@ export class Task {
   user!: Types.ObjectId;
 
   @ApiProperty({
+    description: 'ID de la categoría de la tarea',
+    example: '507f1f77bcf86cd799439012',
+    required: false,
+  })
+  @Prop({ type: Types.ObjectId, ref: 'Category', default: null, index: true })
+  category?: Types.ObjectId;
+
+  @ApiProperty({
     description: 'Indica si la tarea está archivada',
     example: false,
   })
@@ -139,6 +147,7 @@ TaskSchema.index({ user: 1, status: 1 });
 TaskSchema.index({ user: 1, priority: 1 });
 TaskSchema.index({ user: 1, dueDate: 1 });
 TaskSchema.index({ user: 1, archived: 1 });
+TaskSchema.index({ user: 1, category: 1 });
 TaskSchema.index({ title: 'text', description: 'text', tags: 'text' });
 
 // Middleware para actualizar completedAt cuando la tarea se completa

@@ -3,7 +3,6 @@ import { getSession, signOut } from 'next-auth/react';
 
 /**
  * Instancia de Axios configurada con interceptores
- * ISO 25010: Fiabilidad, Seguridad
  */
 
 // Obtener API_URL - en Next.js, NEXT_PUBLIC_* se inyecta en build time

@@ -5,7 +5,6 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 
 /**
  * Servicio de autenticación
- * ISO 25010: Funcionalidad, Seguridad
  */
 
 export const authService = {

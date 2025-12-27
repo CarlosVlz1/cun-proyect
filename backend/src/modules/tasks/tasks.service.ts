@@ -21,7 +21,6 @@ export class TasksService {
 
   /**
    * Crea una nueva tarea
-   * ISO 25010: Funcionalidad, Mantenibilidad
    */
   async create(userId: string, createTaskDto: CreateTaskDto): Promise<Task> {
     try {
@@ -30,12 +29,23 @@ export class TasksService {
         user: new Types.ObjectId(userId),
       };
 
+      // Manejar la categoría si se proporciona
+      if (createTaskDto.category) {
+        taskData.category = new Types.ObjectId(createTaskDto.category);
+      }
+
       const task = new this.taskModel(taskData);
       const savedTask = await task.save();
 
+      // Hacer populate de la categoría para retornar la información completa
+      const populatedTask = await this.taskModel
+        .findById(savedTask._id)
+        .populate('category', 'name color icon')
+        .exec();
+
       this.logger.log(`Tarea creada: ${savedTask.title} por usuario ${userId}`);
 
-      return savedTask.toJSON();
+      return populatedTask ? populatedTask.toJSON() : savedTask.toJSON();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       const errorStack = error instanceof Error ? error.stack : undefined;
@@ -46,7 +56,6 @@ export class TasksService {
 
   /**
    * Obtiene todas las tareas del usuario con filtros avanzados
-   * ISO 25010: Funcionalidad, Eficiencia de Desempeño
    */
   async findAll(userId: string, filterDto: FilterTaskDto) {
     try {
@@ -55,6 +64,7 @@ export class TasksService {
         priority,
         tag,
         search,
+        category,
         archived = false,
         sortBy = 'createdAt',
         sortOrder = 'desc',
@@ -72,6 +82,7 @@ export class TasksService {
       if (status) query.status = status;
       if (priority) query.priority = priority;
       if (tag) query.tags = tag;
+      if (category) query.category = new Types.ObjectId(category);
 
       // Búsqueda full-text
       if (search) {
@@ -85,10 +96,11 @@ export class TasksService {
       const sortOptions: any = {};
       sortOptions[sortBy] = sortOrder === 'asc' ? 1 : -1;
 
-      // Ejecutar query
+      // Ejecutar query con populate de categoría
       const [tasks, total] = await Promise.all([
         this.taskModel
           .find(query)
+          .populate('category', 'name color icon')
           .sort(sortOptions)
           .skip(skip)
           .limit(limit)
@@ -117,14 +129,16 @@ export class TasksService {
 
   /**
    * Obtiene una tarea por ID
-   * ISO 25010: Funcionalidad, Fiabilidad
    */
   async findOne(userId: string, id: string): Promise<Task> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('ID de tarea inválido');
     }
 
-    const task = await this.taskModel.findById(id).exec();
+    const task = await this.taskModel
+      .findById(id)
+      .populate('category', 'name color icon')
+      .exec();
 
     if (!task) {
       throw new NotFoundException('Tarea no encontrada');
@@ -140,15 +154,25 @@ export class TasksService {
 
   /**
    * Actualiza una tarea
-   * ISO 25010: Funcionalidad, Mantenibilidad
    */
   async update(userId: string, id: string, updateTaskDto: UpdateTaskDto): Promise<Task> {
     // Verificar propiedad primero
     await this.findOne(userId, id);
 
     try {
+      // Preparar datos de actualización
+      const updateData: any = { ...updateTaskDto };
+      
+      // Manejar la categoría si se proporciona
+      if (updateTaskDto.category !== undefined) {
+        updateData.category = updateTaskDto.category 
+          ? new Types.ObjectId(updateTaskDto.category) 
+          : null;
+      }
+
       const updatedTask = await this.taskModel
-        .findByIdAndUpdate(id, updateTaskDto, { new: true })
+        .findByIdAndUpdate(id, updateData, { new: true })
+        .populate('category', 'name color icon')
         .exec();
 
       if (!updatedTask) {
@@ -170,7 +194,6 @@ export class TasksService {
 
   /**
    * Actualiza el orden de múltiples tareas (para drag & drop)
-   * ISO 25010: Usabilidad, Eficiencia de Desempeño
    */
   async bulkUpdateOrder(userId: string, bulkUpdateDto: BulkUpdateOrderDto): Promise<void> {
     try {
@@ -196,7 +219,6 @@ export class TasksService {
 
   /**
    * Marca/desmarca una tarea como completada
-   * ISO 25010: Funcionalidad, Usabilidad
    */
   async toggleComplete(userId: string, id: string): Promise<Task> {
     const task = await this.findOne(userId, id);
@@ -209,7 +231,6 @@ export class TasksService {
 
   /**
    * Archiva/desarchivauna tarea
-   * ISO 25010: Funcionalidad, Usabilidad
    */
   async toggleArchive(userId: string, id: string): Promise<Task> {
     const task = await this.findOne(userId, id);
@@ -220,7 +241,6 @@ export class TasksService {
 
   /**
    * Elimina una tarea (soft delete)
-   * ISO 25010: Fiabilidad, Mantenibilidad
    */
   async remove(userId: string, id: string): Promise<void> {
     // Verificar propiedad
@@ -237,7 +257,6 @@ export class TasksService {
 
   /**
    * Elimina múltiples tareas
-   * ISO 25010: Funcionalidad, Eficiencia de Desempeño
    */
   async bulkDelete(userId: string, ids: string[]): Promise<void> {
     try {
@@ -257,7 +276,6 @@ export class TasksService {
 
   /**
    * Obtiene tareas próximas a vencer (para alertas)
-   * ISO 25010: Funcionalidad, Usabilidad
    */
   async getUpcoming(userId: string, days = 7) {
     try {
@@ -275,6 +293,7 @@ export class TasksService {
             $lte: futureDate,
           },
         })
+        .populate('category', 'name color icon')
         .sort({ dueDate: 1 })
         .exec();
 
@@ -289,7 +308,6 @@ export class TasksService {
 
   /**
    * Obtiene tareas vencidas
-   * ISO 25010: Funcionalidad, Usabilidad
    */
   async getOverdue(userId: string) {
     try {
@@ -304,6 +322,7 @@ export class TasksService {
             $lt: now,
           },
         })
+        .populate('category', 'name color icon')
         .sort({ dueDate: 1 })
         .exec();
 
@@ -318,7 +337,6 @@ export class TasksService {
 
   /**
    * Cuenta tareas por estado
-   * ISO 25010: Funcionalidad
    */
   async countByStatus(userId: string) {
     try {

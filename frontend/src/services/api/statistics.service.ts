@@ -3,7 +3,6 @@ import { GeneralStats, PriorityStats, ProductivityData } from '@/types';
 
 /**
  * Servicio de estadísticas
- * ISO 25010: Funcionalidad, Usabilidad
  */
 
 export const statisticsService = {

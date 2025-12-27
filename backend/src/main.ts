@@ -115,7 +115,7 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('API Sistema de Gestión de Tareas')
     .setDescription(
-      'API RESTful completa para gestión de tareas cumpliendo con ISO 25010. ' +
+      'API RESTful completa para gestión de tareas. ' +
         'Incluye autenticación JWT, CRUD de tareas, búsqueda avanzada, ' +
         'estadísticas y exportación de datos.'
     )

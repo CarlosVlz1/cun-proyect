@@ -5,6 +5,13 @@ import { Type } from 'class-transformer';
 
 export class FilterTaskDto {
   @ApiProperty({
+    description: 'Filtrar por categoría (ID)',
+    required: false,
+  })
+  @IsOptional()
+  @IsMongoId()
+  category?: string;
+  @ApiProperty({
     description: 'Filtrar por estado',
     enum: TaskStatus,
     required: false,

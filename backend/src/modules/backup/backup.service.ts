@@ -28,7 +28,6 @@ export class BackupService {
 
   /**
    * Exporta todos los datos del usuario
-   * ISO 25010: Portabilidad, Funcionalidad
    */
   async exportData(userId: string): Promise<ExportData> {
     try {
@@ -70,7 +69,6 @@ export class BackupService {
 
   /**
    * Importa datos del usuario desde un backup
-   * ISO 25010: Portabilidad, Fiabilidad
    */
   async importData(
     userId: string,
@@ -128,7 +126,6 @@ export class BackupService {
 
   /**
    * Crea un backup completo del usuario
-   * ISO 25010: Fiabilidad
    */
   async createBackup(userId: string): Promise<ExportData> {
     return this.exportData(userId);
@@ -136,7 +133,6 @@ export class BackupService {
 
   /**
    * Restaura desde un backup
-   * ISO 25010: Fiabilidad
    */
   async restoreBackup(
     userId: string,
@@ -147,7 +143,6 @@ export class BackupService {
 
   /**
    * Elimina todos los datos del usuario (con precaución)
-   * ISO 25010: Funcionalidad, Seguridad
    */
   async deleteAllData(userId: string): Promise<void> {
     try {

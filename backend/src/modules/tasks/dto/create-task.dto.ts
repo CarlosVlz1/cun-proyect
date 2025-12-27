@@ -114,4 +114,13 @@ export class CreateTaskDto {
   @IsOptional()
   @IsNumber({}, { message: 'El orden debe ser un número' })
   order?: number;
+
+  @ApiProperty({
+    description: 'ID de la categoría de la tarea',
+    example: '507f1f77bcf86cd799439012',
+    required: false,
+  })
+  @IsOptional()
+  @IsMongoId({ message: 'ID de categoría inválido' })
+  category?: string;
 }

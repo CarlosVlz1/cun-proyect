@@ -18,7 +18,6 @@ export class AuthService {
 
   /**
    * Valida las credenciales del usuario
-   * ISO 25010: Seguridad, Funcionalidad
    */
   async validateUser(usernameOrEmail: string, password: string): Promise<any> {
     try {
@@ -59,7 +58,6 @@ export class AuthService {
 
   /**
    * Genera un token JWT para el usuario
-   * ISO 25010: Seguridad
    */
   async login(user: any) {
     const payload = {
@@ -90,7 +88,6 @@ export class AuthService {
 
   /**
    * Registra un nuevo usuario
-   * ISO 25010: Funcionalidad, Seguridad
    */
   async register(registerDto: RegisterDto): Promise<User> {
     this.logger.log(`Intentando registrar nuevo usuario: ${registerDto.username}`);
@@ -110,7 +107,6 @@ export class AuthService {
 
   /**
    * Refresca el token JWT
-   * ISO 25010: Usabilidad, Seguridad
    */
   async refreshToken(userId: string) {
     const user = await this.usersService.findById(userId);

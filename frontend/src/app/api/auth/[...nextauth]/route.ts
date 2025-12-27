@@ -4,7 +4,6 @@ import { authService } from '@/services/api/auth.service';
 
 /**
  * Configuración de NextAuth
- * ISO 25010: Seguridad, Funcionalidad
  */
 
 const authOptions: NextAuthOptions = {

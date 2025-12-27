@@ -3,7 +3,6 @@ import { User } from '@/types';
 
 /**
  * Servicio de usuarios
- * ISO 25010: Funcionalidad, Seguridad
  */
 
 export const usersService = {

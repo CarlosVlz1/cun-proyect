@@ -1,6 +1,5 @@
 /**
  * Tipos y interfaces del frontend
- * ISO 25010: Mantenibilidad, Funcionalidad
  */
 
 // Usuario
@@ -45,6 +44,29 @@ export interface AuthResponse {
   user: User;
 }
 
+// Categoría
+export interface Category {
+  id: string;
+  name: string;
+  description: string;
+  color: string;
+  icon: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCategoryData {
+  name: string;
+  description?: string;
+  color?: string;
+  icon?: string;
+}
+
+export interface UpdateCategoryData extends Partial<CreateCategoryData> {
+  isActive?: boolean;
+}
+
 // Tarea
 export enum TaskStatus {
   PENDING = 'pendiente',
@@ -76,6 +98,7 @@ export interface Task {
   order: number;
   archived: boolean;
   completedAt?: string;
+  category?: Category | string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -89,6 +112,7 @@ export interface CreateTaskData {
   tags?: string[];
   subtasks?: Subtask[];
   order?: number;
+  category?: string;
 }
 
 export interface UpdateTaskData extends Partial<CreateTaskData> {}
@@ -99,6 +123,7 @@ export interface TaskFilters {
   tag?: string;
   search?: string;
   archived?: boolean;
+  category?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   page?: number;

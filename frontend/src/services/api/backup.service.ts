@@ -3,7 +3,6 @@ import { ExportData, ImportResult } from '@/types';
 
 /**
  * Servicio de backup y export/import
- * ISO 25010: Portabilidad, Fiabilidad
  */
 
 export const backupService = {

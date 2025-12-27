@@ -2,13 +2,12 @@
 
 ## 📌 Descripción General
 
-Sistema de Gestión de Tareas es una aplicación web full-stack desarrollada para ayudar a los usuarios a organizar y gestionar sus tareas de manera eficiente. El sistema está diseñado siguiendo estándares de calidad de software ISO 25010.
+Sistema de Gestión de Tareas es una aplicación web full-stack desarrollada para ayudar a los usuarios a organizar y gestionar sus tareas de manera eficiente.
 
 ## 🎯 Objetivos del Proyecto
 
 - Proporcionar una interfaz intuitiva para la gestión de tareas
 - Implementar un sistema robusto y escalable
-- Cumplir con estándares de calidad de software
 - Ofrecer funcionalidades completas de CRUD
 - Proporcionar análisis y estadísticas de productividad
 
@@ -43,6 +42,7 @@ Sistema de Gestión de Tareas es una aplicación web full-stack desarrollada par
 - 🎯 Prioridades: Baja, Media, Alta
 - 📅 Fechas de vencimiento
 - 🏷️ Etiquetas personalizadas
+- 📂 Categorías con colores personalizados
 
 ### Estadísticas
 - 📈 Tareas totales, completadas, pendientes
@@ -64,41 +64,6 @@ Sistema de Gestión de Tareas es una aplicación web full-stack desarrollada par
 - **Interfaz Intuitiva**: Navegación clara y fácil de usar
 - **Feedback Visual**: Notificaciones y estados de carga
 - **Accesibilidad**: Componentes accesibles
-
-## 📈 Cumplimiento ISO 25010
-
-El proyecto cumple con los siguientes atributos de calidad:
-
-### Funcionalidad
-- ✅ Adecuación funcional
-- ✅ Completitud funcional
-- ✅ Corrección funcional
-
-### Rendimiento
-- ✅ Tiempo de respuesta
-- ✅ Utilización de recursos
-- ✅ Capacidad
-
-### Usabilidad
-- ✅ Apropiabilidad reconocible
-- ✅ Facilidad de aprendizaje
-- ✅ Facilidad de uso
-
-### Fiabilidad
-- ✅ Disponibilidad
-- ✅ Tolerancia a fallos
-- ✅ Recuperabilidad
-
-### Mantenibilidad
-- ✅ Modularidad
-- ✅ Reusabilidad
-- ✅ Analizabilidad
-- ✅ Modificabilidad
-
-### Portabilidad
-- ✅ Adaptabilidad
-- ✅ Instalabilidad
-- ✅ Reemplazabilidad
 
 ## 🔒 Seguridad
 
@@ -148,6 +113,7 @@ El proyecto cumple con los siguientes atributos de calidad:
 - Frontend completo con todas las vistas
 - Autenticación funcional
 - CRUD completo de tareas
+- Gestión de categorías
 - Estadísticas y dashboard
 - Landing page
 - Diseño responsive
@@ -173,7 +139,7 @@ El proyecto cumple con los siguientes atributos de calidad:
 - INSTALLATION.md - Guía de instalación
 - ARCHITECTURE.md - Arquitectura detallada
 - QUICK_START.md - Inicio rápido
-- ISO25010_COMPLIANCE.md - Cumplimiento de estándares
+- DOCUMENTO_ACADEMICO.md - Modelo de datos
 
 ## 🎓 Propósito Académico
 
@@ -181,7 +147,6 @@ Este proyecto fue desarrollado como parte de un proyecto académico para demostr
 - Conocimiento de tecnologías modernas
 - Buenas prácticas de desarrollo
 - Arquitectura de software
-- Cumplimiento de estándares de calidad
 
 ## 📄 Licencia
 

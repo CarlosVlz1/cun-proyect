@@ -1,7 +1,7 @@
 {
   "name": "sistema-gestion-tareas-fullstack",
   "version": "1.0.0",
-  "description": "Sistema completo de gestión de tareas Full Stack con NestJS y Next.js cumpliendo ISO 25010",
+  "description": "Sistema completo de gestión de tareas Full Stack con NestJS y Next.js",
   "private": true,
   "workspaces": [
     "backend",

@@ -21,10 +21,11 @@ import {
   Grid,
   Divider,
 } from '@mui/material';
-import { ArrowBack, Edit, Delete, CheckCircle, Archive, Schedule, PlayCircle } from '@mui/icons-material';
+import { ArrowBack, Edit, Delete, CheckCircle, Archive, Schedule, PlayCircle, Folder } from '@mui/icons-material';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { tasksService } from '@/services/api/tasks.service';
-import { Task, TaskStatus, TaskPriority, UpdateTaskData } from '@/types';
+import { categoriesService } from '@/services/api/categories.service';
+import { Task, TaskStatus, TaskPriority, UpdateTaskData, Category } from '@/types';
 import toast from 'react-hot-toast';
 
 export default function TaskDetailPage() {
@@ -34,31 +35,68 @@ export default function TaskDetailPage() {
   const [task, setTask] = useState<Task | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(false);
   const [formData, setFormData] = useState<UpdateTaskData>({
     title: '',
     description: '',
     status: TaskStatus.PENDING,
     priority: TaskPriority.MEDIUM,
     dueDate: '',
+    category: '',
   });
 
   useEffect(() => {
     if (taskId) {
       loadTask();
+      loadCategories();
     }
   }, [taskId]);
+
+  const loadCategories = async () => {
+    setLoadingCategories(true);
+    try {
+      const cats = await categoriesService.getCategories();
+      setCategories(cats);
+    } catch (error) {
+      console.error('Error loading categories:', error);
+    } finally {
+      setLoadingCategories(false);
+    }
+  };
+
+  // Helper para obtener la info de categoría de la tarea
+  const getTaskCategoryInfo = (): Category | null => {
+    if (!task?.category) return null;
+    if (typeof task.category === 'string') {
+      return categories.find(c => c.id === task.category) || null;
+    }
+    return task.category as Category;
+  };
 
   const loadTask = async () => {
     setLoading(true);
     try {
       const taskData = await tasksService.getTask(taskId);
       setTask(taskData);
+      
+      // Obtener el ID de la categoría (puede venir como objeto o como string)
+      let categoryId = '';
+      if (taskData.category) {
+        if (typeof taskData.category === 'string') {
+          categoryId = taskData.category;
+        } else {
+          categoryId = (taskData.category as Category).id;
+        }
+      }
+      
       setFormData({
         title: taskData.title,
         description: taskData.description,
         status: taskData.status,
         priority: taskData.priority,
         dueDate: taskData.dueDate ? new Date(taskData.dueDate).toISOString().slice(0, 16) : '',
+        category: categoryId,
       });
     } catch (error: any) {
       toast.error('Error al cargar la tarea');
@@ -74,6 +112,7 @@ export default function TaskDetailPage() {
       const updateData: UpdateTaskData = {
         ...formData,
         dueDate: formData.dueDate ? new Date(formData.dueDate).toISOString() : undefined,
+        category: formData.category || undefined, // Enviar undefined si está vacío para quitar la categoría
       };
       await tasksService.updateTask(taskId, updateData);
       toast.success('Tarea actualizada');
@@ -277,6 +316,35 @@ export default function TaskDetailPage() {
                     }}
                   />
 
+                  <FormControl fullWidth>
+                    <InputLabel>Categoría</InputLabel>
+                    <Select
+                      value={formData.category || ''}
+                      onChange={(e) => setFormData({ ...formData, category: e.target.value as string })}
+                      label="Categoría"
+                      disabled={loadingCategories}
+                    >
+                      <MenuItem value="">
+                        <em>Sin categoría</em>
+                      </MenuItem>
+                      {categories.map((cat) => (
+                        <MenuItem key={cat.id} value={cat.id}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Box
+                              sx={{
+                                width: 12,
+                                height: 12,
+                                borderRadius: '50%',
+                                backgroundColor: cat.color,
+                              }}
+                            />
+                            {cat.name}
+                          </Box>
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+
                   <Box sx={{ display: 'flex', gap: 2, pt: 2 }}>
                     <Button type="submit" variant="contained">
                       Guardar Cambios
@@ -325,6 +393,28 @@ export default function TaskDetailPage() {
                         },
                       }}
                     />
+                    {/* Mostrar categoría si existe */}
+                    {(() => {
+                      const categoryInfo = getTaskCategoryInfo();
+                      if (categoryInfo) {
+                        return (
+                          <Chip
+                            icon={<Folder sx={{ fontSize: '0.875rem' }} />}
+                            label={categoryInfo.name}
+                            size="small"
+                            sx={{
+                              backgroundColor: `${categoryInfo.color}20`,
+                              color: categoryInfo.color,
+                              border: `1px solid ${categoryInfo.color}40`,
+                              '& .MuiChip-icon': {
+                                color: categoryInfo.color,
+                              },
+                            }}
+                          />
+                        );
+                      }
+                      return null;
+                    })()}
                   </Box>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 1 }}>
@@ -354,6 +444,31 @@ export default function TaskDetailPage() {
               )}
 
               <Grid container spacing={3} sx={{ mb: 4 }}>
+                {/* Mostrar categoría en detalle */}
+                {(() => {
+                  const categoryInfo = getTaskCategoryInfo();
+                  if (categoryInfo) {
+                    return (
+                      <Grid item xs={12} sm={6} md={4}>
+                        <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                          Categoría
+                        </Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Box
+                            sx={{
+                              width: 16,
+                              height: 16,
+                              borderRadius: '50%',
+                              backgroundColor: categoryInfo.color,
+                            }}
+                          />
+                          <Typography variant="body1">{categoryInfo.name}</Typography>
+                        </Box>
+                      </Grid>
+                    );
+                  }
+                  return null;
+                })()}
                 {task.dueDate && (
                   <Grid item xs={12} sm={6} md={4}>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>

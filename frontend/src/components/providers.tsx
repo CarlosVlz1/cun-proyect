@@ -10,7 +10,6 @@ import { MUIProviders } from './MUIProviders';
 
 /**
  * Proveedores globales de la aplicación
- * ISO 25010: Mantenibilidad, Usabilidad
  */
 
 export function Providers({ children }: { children: React.ReactNode }) {
